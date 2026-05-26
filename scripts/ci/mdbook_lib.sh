@@ -287,6 +287,36 @@ build_book() {
   test -f "$dest_dir/docs-index.json"
 }
 
+install_std_coverage_report() {
+  local dest_dir="$1"
+  local enabled="${ENABLE_STD_COVERAGE:-false}"
+  if [[ "$enabled" != "true" ]]; then
+    log "std coverage report disabled"
+    return 0
+  fi
+
+  local work_dir="${RUNNER_TEMP:-/tmp}/std-coverage-report"
+  local archive="$work_dir/coverage_report_for_std_dev.tar.gz"
+  local coverage_dir="$dest_dir/coverage"
+  rm -rf "$work_dir" "$coverage_dir"
+  mkdir -p "$work_dir" "$coverage_dir"
+
+  log "downloading latest std coverage report"
+  python3 "$DOCS_ROOT/scripts/download_std_coverage.py" \
+    --outdir "$work_dir" \
+    --overwrite
+
+  if [[ ! -f "$archive" ]]; then
+    echo "std coverage archive missing: $archive" >&2
+    return 2
+  fi
+
+  log "installing std coverage report into $coverage_dir"
+  tar -xzf "$archive" -C "$coverage_dir" --strip-components=1 result
+  test -f "$coverage_dir/html_output_total/index.html"
+  write_redirect "$coverage_dir/index.html" "./html_output_total/index.html" "Cangjie Std Coverage"
+}
+
 write_redirect() {
   local out_file="$1"
   local target="$2"

@@ -235,6 +235,17 @@
                     <h1 class="menu-title">{{ book_title }}</h1>
 
                     <div class="right-buttons">
+                        <a id="mdbook-coverage-link" class="hidden" href="{{ path_to_root }}coverage/" title="Coverage report" aria-label="Coverage report">
+                            <span class="fa-svg" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round">
+                                    <path d="M4 19V5"/>
+                                    <path d="M4 19h16"/>
+                                    <rect x="7" y="12" width="3" height="4" rx="1"/>
+                                    <rect x="12" y="9" width="3" height="7" rx="1"/>
+                                    <rect x="17" y="6" width="3" height="10" rx="1"/>
+                                </svg>
+                            </span>
+                        </a>
                         {{#if print_enable}}
                         <a href="{{ path_to_root }}print.html" title="Print this book" aria-label="Print this book">
                             <span class="fa-svg" aria-hidden="true">
@@ -272,6 +283,22 @@
 
                     </div>
                 </div>
+                <script>
+                    (function() {
+                        const link = document.getElementById('mdbook-coverage-link');
+                        if (!link || !window.fetch) {
+                            return;
+                        }
+                        const target = new URL('index.html', link.href).href;
+                        fetch(target, { method: 'HEAD', cache: 'no-store' })
+                            .then(function(response) {
+                                if (response.ok) {
+                                    link.classList.remove('hidden');
+                                }
+                            })
+                            .catch(function() {});
+                    })();
+                </script>
 
                 {{#if search_js}}
                 <div id="mdbook-search-wrapper" class="hidden">

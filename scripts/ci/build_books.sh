@@ -14,6 +14,7 @@ build_std_dev() {
   std_ref="$(pick_ref ext_runtime dev origin/dev main origin/main HEAD)"
   prepare_std_book ext_runtime "$GITHUB_WORKSPACE/std_dev_book" "$std_ref" "stdlib/doc/libs"
   build_book "$GITHUB_WORKSPACE/std_dev_book" "Cangjie Std API (dev)" "$DEV_STD_OUT_DIR"
+  install_std_coverage_report "$DEV_STD_OUT_DIR"
 }
 
 build_stdx_dev() {
@@ -102,6 +103,10 @@ assert_outputs() {
   find "$GITHUB_WORKSPACE/book" -path '*/theme/pagetoc.*' -print || echo 'theme/pagetoc.* missing'
   grep -nE 'class="pagetoc|id="pagetoc' "$DEV_STD_OUT_DIR/index.html" || echo 'pagetoc container missing'
   find "$GITHUB_WORKSPACE/book" -maxdepth 5 -type f -name 'toc.js' -print
+  if [[ "${ENABLE_STD_COVERAGE:-false}" == "true" ]]; then
+    test -f "$DEV_STD_OUT_DIR/coverage/index.html" || (echo "dev std coverage index.html missing" && exit 2)
+    test -f "$DEV_STD_OUT_DIR/coverage/html_output_total/index.html" || (echo "dev std coverage total index.html missing" && exit 2)
+  fi
   if [[ "${BUILD_PR}" == "true" ]]; then
     test -f "$PR_STD_OUT_DIR/index.html" || (echo "pr std index.html missing" && exit 2)
     test -f "$PR_STD_OUT_DIR/docs-index.json" || (echo "pr std docs-index.json missing" && exit 2)
