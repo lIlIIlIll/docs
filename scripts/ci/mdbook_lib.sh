@@ -95,24 +95,29 @@ clone_ext_repo() {
   local dir="$2"
   local branch_hint="${3:-}"
   local depth="${4:-1}"
-  local extra_refs=()
+  local refs=()
   local branch
   retry_clone "$url" "$dir" "$depth" "$branch_hint"
+  refs+=(dev main)
   while IFS= read -r branch; do
     [[ -n "$branch" ]] || continue
-    extra_refs+=("$branch")
+    refs+=("$branch")
   done <<< "${VERSION_BRANCHES:-}"
-  timeout 30 git -C "$dir" fetch --prune --tags --depth "$depth" origin dev main "${extra_refs[@]}" ${branch_hint:+ "$branch_hint"}
+  if [[ -n "$branch_hint" ]]; then
+    refs+=("$branch_hint")
+  fi
+  for branch in "${refs[@]}"; do
+    timeout 30 git -C "$dir" fetch --prune --tags --depth "$depth" origin \
+      "+refs/heads/$branch:refs/remotes/origin/$branch" ||
+      timeout 30 git -C "$dir" fetch --prune --tags --depth "$depth" origin "$branch"
+  done
   # Detach HEAD so we can force-update local branches safely.
   git -C "$dir" checkout --detach
   ensure_local_branch "$dir" dev
   ensure_local_branch "$dir" main
-  for branch in "${extra_refs[@]}"; do
+  for branch in "${refs[@]}"; do
     ensure_local_branch "$dir" "$branch"
   done
-  if [[ -n "$branch_hint" ]]; then
-    ensure_local_branch "$dir" "$branch_hint"
-  fi
 }
 
 is_shallow_repo() {
