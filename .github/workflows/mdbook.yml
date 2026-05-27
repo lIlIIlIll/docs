@@ -235,7 +235,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .ext-build-cache
-          key: ext-sha-${{ steps.extsha.outputs.runtime_dev_sha }}-${{ steps.extsha.outputs.stdx_dev_sha }}-${{ steps.extsha.outputs.runtime_main_sha }}-${{ steps.extsha.outputs.stdx_main_sha }}-${{ steps.extsha.outputs.version_sha_hash }}
+          key: ext-sha-${{ hashFiles('book.toml', 'scripts/**', 'theme/**', '.github/workflows/mdbook.yml') }}-${{ steps.extsha.outputs.runtime_dev_sha }}-${{ steps.extsha.outputs.stdx_dev_sha }}-${{ steps.extsha.outputs.runtime_main_sha }}-${{ steps.extsha.outputs.stdx_main_sha }}-${{ steps.extsha.outputs.version_sha_hash }}
       - name: Decide skip build/deploy
         id: decide
         env:
@@ -260,21 +260,21 @@ jobs:
         uses: actions/cache@v4
         with:
           path: book/dev
-          key: book-dev-${{ steps.extsha.outputs.runtime_dev_sha }}-${{ steps.extsha.outputs.stdx_dev_sha }}
+          key: book-dev-${{ hashFiles('book.toml', 'scripts/**', 'theme/**', '.github/workflows/mdbook.yml') }}-${{ steps.extsha.outputs.runtime_dev_sha }}-${{ steps.extsha.outputs.stdx_dev_sha }}
       - name: Restore main book output cache
         id: cache_book_main
         if: ${{ env.SKIP_BUILD != 'true' }}
         uses: actions/cache@v4
         with:
           path: book/main
-          key: book-main-${{ steps.extsha.outputs.runtime_main_sha }}-${{ steps.extsha.outputs.stdx_main_sha }}
+          key: book-main-${{ hashFiles('book.toml', 'scripts/**', 'theme/**', '.github/workflows/mdbook.yml') }}-${{ steps.extsha.outputs.runtime_main_sha }}-${{ steps.extsha.outputs.stdx_main_sha }}
       - name: Restore version book output cache
         id: cache_book_versions
         if: ${{ env.SKIP_BUILD != 'true' && env.VERSION_BOOK_CACHE_PATHS != '' }}
         uses: actions/cache@v4
         with:
           path: ${{ env.VERSION_BOOK_CACHE_PATHS }}
-          key: book-versions-${{ steps.extsha.outputs.version_sha_hash }}
+          key: book-versions-${{ hashFiles('book.toml', 'scripts/**', 'theme/**', '.github/workflows/mdbook.yml') }}-${{ steps.extsha.outputs.version_sha_hash }}
       - name: Log book cache status
         if: ${{ env.SKIP_BUILD != 'true' }}
         run: |
