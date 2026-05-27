@@ -270,6 +270,35 @@ p.write_text(text)
 PY
 }
 
+set_gitinfo_branch() {
+  local book_toml="$1"
+  local branch="${2#origin/}"
+  python3 - "$book_toml" "$branch" <<'PY'
+from pathlib import Path
+import re
+import sys
+
+book_toml = sys.argv[1]
+branch = sys.argv[2]
+p = Path(book_toml)
+text = p.read_text()
+pattern = re.compile(r'(^\[preprocessor\.gitinfo\]\n)(.*?)(?=^\[|\Z)', re.M | re.S)
+match = pattern.search(text)
+if not match:
+    raise SystemExit("[preprocessor.gitinfo] not found")
+
+body = match.group(2)
+line = f'branch = "{branch}"'
+if re.search(r'^branch\s*=', body, re.M):
+    body = re.sub(r'^branch\s*=.*$', line, body, count=1, flags=re.M)
+else:
+    body = body.rstrip() + "\n" + line + "\n"
+
+text = text[:match.start(2)] + body + text[match.end(2):]
+p.write_text(text)
+PY
+}
+
 normalize_summary() {
   local doc_root="$1"
   if [[ -f "$doc_root/summary_cjnative.md" ]]; then
@@ -282,6 +311,7 @@ prepare_std_book() {
   local worktree_dir="$2"
   local ref="$3"
   local doc_root="${4:-}"
+  local gitinfo_branch="${5:-$ref}"
   create_worktree "$repo" "$worktree_dir" "$ref"
   if [[ -z "$doc_root" ]]; then
     doc_root="$(find_std_doc_root "$worktree_dir" || true)"
@@ -295,6 +325,7 @@ prepare_std_book() {
   normalize_summary "$worktree_dir/$doc_root"
   copy_assets "$worktree_dir"
   set_book_src "$worktree_dir/book.toml" "$doc_root"
+  set_gitinfo_branch "$worktree_dir/book.toml" "$gitinfo_branch"
 }
 
 prepare_stdx_book() {
@@ -302,6 +333,7 @@ prepare_stdx_book() {
   local worktree_dir="$2"
   local ref="$3"
   local doc_root="${4:-}"
+  local gitinfo_branch="${5:-$ref}"
   create_worktree "$repo" "$worktree_dir" "$ref"
   if [[ -z "$doc_root" ]]; then
     doc_root="$(find_stdx_doc_root "$worktree_dir" || true)"
@@ -315,6 +347,7 @@ prepare_stdx_book() {
   normalize_summary "$worktree_dir/$doc_root"
   copy_assets "$worktree_dir"
   set_book_src "$worktree_dir/book.toml" "$doc_root"
+  set_gitinfo_branch "$worktree_dir/book.toml" "$gitinfo_branch"
 }
 
 build_book() {

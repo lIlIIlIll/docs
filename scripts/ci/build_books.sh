@@ -12,7 +12,7 @@ BUILD_PR="${BUILD_PR:-false}"
 build_std_dev() {
   local std_ref
   std_ref="$(pick_ref ext_runtime dev origin/dev main origin/main HEAD)"
-  prepare_std_book ext_runtime "$GITHUB_WORKSPACE/std_dev_book" "$std_ref" "stdlib/doc/libs"
+  prepare_std_book ext_runtime "$GITHUB_WORKSPACE/std_dev_book" "$std_ref" "stdlib/doc/libs" "dev"
   build_book "$GITHUB_WORKSPACE/std_dev_book" "Cangjie Std API (dev)" "$DEV_STD_OUT_DIR"
   install_std_coverage_report "$DEV_STD_OUT_DIR"
 }
@@ -20,21 +20,21 @@ build_std_dev() {
 build_stdx_dev() {
   local stdx_ref
   stdx_ref="$(pick_ref ext_stdx dev origin/dev main origin/main HEAD)"
-  prepare_stdx_book ext_stdx "$GITHUB_WORKSPACE/stdx_dev_book" "$stdx_ref" "doc"
+  prepare_stdx_book ext_stdx "$GITHUB_WORKSPACE/stdx_dev_book" "$stdx_ref" "doc" "dev"
   build_book "$GITHUB_WORKSPACE/stdx_dev_book" "Cangjie Stdx API (dev)" "$DEV_STDX_OUT_DIR"
 }
 
 build_std_main() {
   local std_ref
   std_ref="$(pick_ref ext_runtime main origin/main HEAD)"
-  prepare_std_book ext_runtime "$GITHUB_WORKSPACE/std_main_book" "$std_ref" "stdlib/doc/libs"
+  prepare_std_book ext_runtime "$GITHUB_WORKSPACE/std_main_book" "$std_ref" "stdlib/doc/libs" "main"
   build_book "$GITHUB_WORKSPACE/std_main_book" "Cangjie Std API (main)" "$MAIN_STD_OUT_DIR"
 }
 
 build_stdx_main() {
   local stdx_ref
   stdx_ref="$(pick_ref ext_stdx main origin/main HEAD)"
-  prepare_stdx_book ext_stdx "$GITHUB_WORKSPACE/stdx_main_book" "$stdx_ref" "doc"
+  prepare_stdx_book ext_stdx "$GITHUB_WORKSPACE/stdx_main_book" "$stdx_ref" "doc" "main"
   build_book "$GITHUB_WORKSPACE/stdx_main_book" "Cangjie Stdx API (main)" "$MAIN_STDX_OUT_DIR"
 }
 
@@ -48,19 +48,19 @@ build_version_branch() {
 
   std_ref="$(pick_ref ext_runtime "$branch" "origin/$branch" main origin/main HEAD)"
   stdx_ref="$(pick_ref ext_stdx "$branch" "origin/$branch" main origin/main HEAD)"
-  prepare_std_book ext_runtime "$GITHUB_WORKSPACE/std_${branch//\//_}_book" "$std_ref" ""
+  prepare_std_book ext_runtime "$GITHUB_WORKSPACE/std_${branch//\//_}_book" "$std_ref" "" "$branch"
   build_book "$GITHUB_WORKSPACE/std_${branch//\//_}_book" "Cangjie Std API ($branch)" "$std_out_dir"
-  prepare_stdx_book ext_stdx "$GITHUB_WORKSPACE/stdx_${branch//\//_}_book" "$stdx_ref" ""
+  prepare_stdx_book ext_stdx "$GITHUB_WORKSPACE/stdx_${branch//\//_}_book" "$stdx_ref" "" "$branch"
   build_book "$GITHUB_WORKSPACE/stdx_${branch//\//_}_book" "Cangjie Stdx API ($branch)" "$stdx_out_dir"
 }
 
 build_std_pr() {
-  prepare_std_book ext_runtime "$GITHUB_WORKSPACE/std_pr_book" "HEAD" "stdlib/doc/libs"
+  prepare_std_book ext_runtime "$GITHUB_WORKSPACE/std_pr_book" "HEAD" "stdlib/doc/libs" "$STD_BRANCH"
   build_book "$GITHUB_WORKSPACE/std_pr_book" "Cangjie Std API (pr ${PR_ID})" "$PR_STD_OUT_DIR"
 }
 
 build_stdx_pr() {
-  prepare_stdx_book ext_stdx "$GITHUB_WORKSPACE/stdx_pr_book" "HEAD" "doc"
+  prepare_stdx_book ext_stdx "$GITHUB_WORKSPACE/stdx_pr_book" "HEAD" "doc" "$STDX_BRANCH"
   build_book "$GITHUB_WORKSPACE/stdx_pr_book" "Cangjie Stdx API (pr ${PR_ID})" "$PR_STDX_OUT_DIR"
 }
 

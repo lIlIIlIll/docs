@@ -40,6 +40,7 @@ header = false
 footer = true
 separator = " · "
 date-format = "%Y-%m-%d %H:%M"
+time-format = ""
 message.footer = "更新于 {{date}}{{sep}}分支：{{branch}}{{sep}}提交：{{hash}}"
 margin.footer = ["0", "0", "0.7em", "0"]
 
