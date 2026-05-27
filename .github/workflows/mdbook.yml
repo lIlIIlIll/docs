@@ -32,7 +32,7 @@ on:
       enable_std_coverage:
         description: "Download and publish the latest std coverage report under /dev/std/coverage"
         type: boolean
-        default: false
+        default: true
       std_prs:
         description: "Comma/space-separated PR numbers or commits to cherry-pick into std"
         type: string
@@ -68,7 +68,7 @@ jobs:
       STD_BRANCH: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.std_branch || vars.STD_BRANCH || 'dev' }}
       STDX_BRANCH: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.stdx_branch || vars.STDX_BRANCH || 'dev' }}
       PR_ID: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.pr_id || '' }}
-      ENABLE_STD_COVERAGE: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.enable_std_coverage || vars.ENABLE_STD_COVERAGE || 'false' }}
+      ENABLE_STD_COVERAGE: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.enable_std_coverage || vars.ENABLE_STD_COVERAGE || 'true' }}
       STD_PRS: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.std_prs || '' }}
       STDX_PRS: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.stdx_prs || '' }}
       HUAWEICLOUD_USERNAME: ${{ secrets.HUAWEICLOUD_USERNAME }}
