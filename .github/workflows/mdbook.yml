@@ -81,7 +81,7 @@ jobs:
       - name: Prepare cache dirs
         run: |
           set -euxo pipefail
-          mkdir -p .ext-build-cache
+          mkdir -p .ext-build-cache .ext-git-cache
           mkdir -p "$HOME/.cargo/bin" "$HOME/.cargo/registry" "$HOME/.cargo/git" target
       - name: Resolve build options
         run: |
@@ -170,6 +170,13 @@ jobs:
           if [[ "$pruned" == "true" ]]; then
             echo "FORCE_DEPLOY=true" >> "$GITHUB_ENV"
           fi
+      - name: Restore ext git cache
+        uses: actions/cache@v4
+        with:
+          path: .ext-git-cache
+          key: ext-git-cache-v1-${{ github.run_id }}
+          restore-keys: |
+            ext-git-cache-v1-
       - name: Clone ext repos
         run: |
           set -euo pipefail

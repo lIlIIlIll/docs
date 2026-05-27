@@ -82,6 +82,19 @@ retry_clone() {
   return 1
 }
 
+fetch_ext_ref() {
+  local repo="$1"
+  local url="$2"
+  local branch="$3"
+  local depth="${4:-1}"
+  if timeout 30 git -C "$repo" fetch --prune --tags --depth "$depth" "$url" \
+    "+refs/heads/${branch}:refs/heads/${branch}"; then
+    return 0
+  fi
+  log "warn: failed to fetch branch $branch from $url"
+  return 1
+}
+
 ensure_local_branch() {
   local repo="$1"
   local branch="$2"
@@ -95,9 +108,22 @@ clone_ext_repo() {
   local dir="$2"
   local branch_hint="${3:-}"
   local depth="${4:-1}"
+  local cache_root="${EXT_GIT_CACHE_DIR:-$DOCS_ROOT/.ext-git-cache}"
+  local cache_name
+  cache_name="$(basename "$dir")"
+  local cache_repo="$cache_root/$cache_name.git"
   local refs=()
   local branch
-  retry_clone "$url" "$dir" "$depth" "$branch_hint"
+
+  mkdir -p "$cache_root"
+  if [[ ! -d "$cache_repo/objects" ]]; then
+    log "initialize ext git cache: $cache_repo"
+    rm -rf "$cache_repo"
+    git init --bare "$cache_repo"
+  fi
+  git -C "$cache_repo" remote remove origin >/dev/null 2>&1 || true
+  git -C "$cache_repo" remote add origin "$url"
+
   refs+=(dev main)
   while IFS= read -r branch; do
     [[ -n "$branch" ]] || continue
@@ -106,11 +132,31 @@ clone_ext_repo() {
   if [[ -n "$branch_hint" ]]; then
     refs+=("$branch_hint")
   fi
+
   for branch in "${refs[@]}"; do
-    timeout 30 git -C "$dir" fetch --prune --tags --depth "$depth" origin \
-      "+refs/heads/$branch:refs/remotes/origin/$branch" ||
-      timeout 30 git -C "$dir" fetch --prune --tags --depth "$depth" origin "$branch"
+    fetch_ext_ref "$cache_repo" "$url" "$branch" "$depth" || true
   done
+  for branch in "$branch_hint" dev main "${refs[@]}"; do
+    [[ -n "$branch" ]] || continue
+    if git -C "$cache_repo" rev-parse --verify "refs/heads/$branch" >/dev/null 2>&1; then
+      git -C "$cache_repo" symbolic-ref HEAD "refs/heads/$branch"
+      break
+    fi
+  done
+
+  rm -rf "$dir"
+  if ! git clone --no-checkout "$cache_repo" "$dir"; then
+    log "cache clone failed, falling back to remote clone"
+    retry_clone "$url" "$dir" "$depth" "$branch_hint"
+  fi
+  git -C "$dir" remote set-url origin "$url"
+  for branch in "${refs[@]}"; do
+    if git -C "$cache_repo" rev-parse --verify "refs/heads/$branch" >/dev/null 2>&1; then
+      git -C "$dir" update-ref "refs/remotes/origin/$branch" \
+        "$(git -C "$cache_repo" rev-parse "refs/heads/$branch")"
+    fi
+  done
+
   # Detach HEAD so we can force-update local branches safely.
   git -C "$dir" checkout --detach
   ensure_local_branch "$dir" dev
