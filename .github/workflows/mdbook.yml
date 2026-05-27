@@ -71,8 +71,8 @@ jobs:
       ENABLE_STD_COVERAGE: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.enable_std_coverage || vars.ENABLE_STD_COVERAGE || 'true' }}
       STD_PRS: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.std_prs || '' }}
       STDX_PRS: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.stdx_prs || '' }}
-      HUAWEICLOUD_USERNAME: ${{ secrets.HUAWEICLOUD_USERNAME }}
-      HUAWEICLOUD_DOMAIN: ${{ secrets.HUAWEICLOUD_DOMAIN }}
+      HUAWEICLOUD_USERNAME: ${{ secrets.HUAWEICLOUD_USERNAME || vars.HUAWEICLOUD_USERNAME }}
+      HUAWEICLOUD_DOMAIN: ${{ secrets.HUAWEICLOUD_DOMAIN || vars.HUAWEICLOUD_DOMAIN }}
       HUAWEICLOUD_PASSWORD: ${{ secrets.HUAWEICLOUD_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
