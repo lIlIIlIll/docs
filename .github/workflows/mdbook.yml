@@ -374,10 +374,12 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             ~/.cargo/bin
+            ~/.cargo/.crates.toml
+            ~/.cargo/.crates2.json
             target
-          key: ${{ runner.os }}-cargo-mdbook-v2-${{ env.MDBOOK_VERSION }}-${{ env.MDBOOK_PAGETOC_VERSION }}-${{ env.MDBOOK_GITINFO_VERSION }}
+          key: ${{ runner.os }}-cargo-mdbook-v3-${{ env.MDBOOK_VERSION }}-${{ env.MDBOOK_PAGETOC_VERSION }}-${{ env.MDBOOK_GITINFO_VERSION }}
           restore-keys: |
-            ${{ runner.os }}-cargo-mdbook-v2-
+            ${{ runner.os }}-cargo-mdbook-v3-
       - name: Log cargo cache status
         if: ${{ env.SKIP_BUILD != 'true' }}
         run: |
