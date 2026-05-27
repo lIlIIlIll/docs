@@ -399,9 +399,9 @@ jobs:
           command -v mdbook || true
           command -v mdbook-gitinfo || true
           command -v mdbook-pagetoc || true
-          mdbook --version || true
-          mdbook-gitinfo --version || true
-          mdbook-pagetoc --version || true
+          print_tool_version mdbook
+          print_tool_version mdbook-gitinfo
+          print_tool_version mdbook-pagetoc
           ensure_tool_version mdbook "${MDBOOK_VERSION}" "cargo install --locked mdbook --version ${MDBOOK_VERSION} --force" "$force"
           ensure_tool_version mdbook-gitinfo "${MDBOOK_GITINFO_VERSION}" "cargo install --locked mdbook-gitinfo --version ${MDBOOK_GITINFO_VERSION} --force" "$force"
           ensure_tool_version mdbook-pagetoc "${MDBOOK_PAGETOC_VERSION}" "cargo install mdbook-pagetoc --locked --version ${MDBOOK_PAGETOC_VERSION} --force" "$force"
@@ -410,9 +410,9 @@ jobs:
           command -v mdbook || true
           command -v mdbook-gitinfo || true
           command -v mdbook-pagetoc || true
-          mdbook --version
-          mdbook-gitinfo --version
-          mdbook-pagetoc --version
+          print_tool_version mdbook
+          print_tool_version mdbook-gitinfo
+          print_tool_version mdbook-pagetoc
       - name: Setup Pages
         if: ${{ env.SKIP_BUILD != 'true' }}
         id: pages

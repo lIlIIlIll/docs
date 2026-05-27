@@ -17,6 +17,51 @@ ensure_cargo_path() {
   fi
 }
 
+cargo_installed_version() {
+  local package="$1"
+  if ! command -v cargo >/dev/null 2>&1; then
+    return 1
+  fi
+  cargo install --list 2>/dev/null | awk -v package="$package" '
+    $1 == package && $2 ~ /^v/ {
+      version = $2
+      sub(/^v/, "", version)
+      sub(/:$/, "", version)
+      print version
+      exit
+    }
+  '
+}
+
+tool_version() {
+  local cmd="$1"
+  case "$cmd" in
+    mdbook-pagetoc)
+      cargo_installed_version "$cmd"
+      ;;
+    *)
+      "$cmd" --version 2>/dev/null | awk '{print $NF}'
+      ;;
+  esac
+}
+
+print_tool_version() {
+  local cmd="$1"
+  ensure_cargo_path
+  if ! command -v "$cmd" >/dev/null 2>&1; then
+    echo "$cmd not found"
+    return 0
+  fi
+
+  local current
+  current="$(tool_version "$cmd" || true)"
+  if [[ -n "$current" ]]; then
+    echo "$cmd $current"
+  else
+    echo "$cmd version unavailable"
+  fi
+}
+
 retry_clone() {
   local url="$1"
   local dir="$2"
@@ -140,9 +185,7 @@ ensure_tool_version() {
   fi
 
   local current
-  if ! current="$($cmd --version 2>/dev/null | awk '{print $NF}')"; then
-    current=""
-  fi
+  current="$(tool_version "$cmd" || true)"
   current="${current#v}"
   if [[ "$current" != "$expected" ]]; then
     log "$cmd version mismatch: have $current, want $expected"
