@@ -2,7 +2,7 @@
 """Download std coverage reports from CodeArts Artifact.
 
 Default behavior:
-  - query DevRepo for coverage_report_for_std_dev.tar.gz
+  - query DevRepo for coverage_report_for_std_main.tar.gz
   - pick the newest build version
   - download it into the current directory
 
@@ -31,8 +31,8 @@ import urllib3
 PROJECT_ID = "44e9333d2f2d4b25802e4a62beb611b2"
 REGION = "cn-north-4"
 PROJECT_NAME = "cn-north-4"
-DEFAULT_REPORT_ROOT = "coverage_report_for_std_dev"
-DEFAULT_REPORT_FILE = "coverage_report_for_std_dev.tar.gz"
+DEFAULT_REPORT_ROOT = "coverage_report_for_std_main"
+DEFAULT_REPORT_FILE = "coverage_report_for_std_main.tar.gz"
 
 TOKEN_ENV = "TOKEN"
 TIMEOUT = 30.0

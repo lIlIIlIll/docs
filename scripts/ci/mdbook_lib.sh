@@ -423,16 +423,20 @@ install_std_coverage_report() {
   fi
 
   local work_dir="${RUNNER_TEMP:-/tmp}/std-coverage-report"
-  local archive="$work_dir/coverage_report_for_std_dev.tar.gz"
+  local report_root="${STD_COVERAGE_REPORT_ROOT:-coverage_report_for_std_main}"
+  local report_file="${STD_COVERAGE_REPORT_FILE:-coverage_report_for_std_main.tar.gz}"
+  local archive="$work_dir/$report_file"
   local coverage_dir="$dest_dir/coverage"
   rm -rf "$work_dir"
   mkdir -p "$work_dir"
 
-  log "downloading latest std coverage report"
+  log "downloading latest std coverage report: $report_root/$report_file"
   python3 "$DOCS_ROOT/scripts/download_std_coverage.py" \
     --outdir "$work_dir" \
     --overwrite \
-    --allow-missing
+    --allow-missing \
+    --report-root "$report_root" \
+    --report-file "$report_file"
 
   if [[ ! -f "$archive" ]]; then
     if [[ -f "$coverage_dir/html_output_total/index.html" ]]; then
