@@ -360,6 +360,11 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--overwrite", action="store_true", help="overwrite existing file")
     parser.add_argument(
+        "--allow-missing",
+        action="store_true",
+        help="exit successfully when no matching artifacts are found",
+    )
+    parser.add_argument(
         "--full-path",
         action="store_true",
         help="show full Artifact paths in query output",
@@ -386,6 +391,10 @@ def main() -> None:
         print_entries(entries, args.limit, args.full_path)
         if not args.download:
             return
+
+    if not entries and args.allow_missing:
+        print("[WARN] no matching coverage report artifacts found", file=sys.stderr)
+        return
 
     entry = pick_entry(entries, args.version)
     download(entry, session, Path(args.outdir).expanduser().resolve(), args.overwrite)
